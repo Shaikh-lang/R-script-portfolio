@@ -34,11 +34,26 @@ studies_sf<-st_as_sf(Studies,coords=c("Longitude","Latitude"),crs=4326, remove =
 # now we are movin toward further base setup for the map , now we need to remember that we have two data set to work with here - that is why most of the itme we are doign something for both of the data set and using the same code twice 
 # now we are reprojecting the data set- st_transform in to target_crs, use the following code for both of the data - 
 Filter_world<-st_transform(Filter_world,crs = target_crs)
-# target_crs treats the projected coordinate system as a flat surface as we cannot see 3D graph in R simple 
-# ggplot 
+# target_crs treats the projected coordinate system as a flat surface as we cannot see 3D graph in R simple, crs tells the funciton exactly which Coordinate Reference System (CRS) to convert my data or define the data to final destination coordinate system   
+# ggplot, I am doing that for all three data se which are gonna be used in the geom_sf 
+studies_sf<-st_transform(studies_sf, crs=target_crs)
+world_moll<-st_transform(world,crs=target_crs)
+#inshort i want mollweide projection so that is why too 
+city_labels <- studies_sf %>%
+  sf::st_drop_geometry() %>% # this will turens the sf object back to a plain table 
+  distinct(City, .keep_all = TRUE) # this will keep one row per city , therfore, a city with several studies gets one label will not be seen the same city multiple times 
+# here,  
 P1<-ggplot()+geom_sf(data = Filter_world,fill="lightblue",colour="darkgrey")+
   geom_sf(data=studies_sf,aes(fill="area",colour=Technique),size=2)+
   geom_text_repel(data = studies_sf,aes(x=X,y=Y,label = City, geometry=geometry),size = 2.5, max.overalp=20)+
   coord_sf(xlim = c(-130,40),ylim = c(25,72), default_crs = sf::st_crs(4326))+
 labs(title = "Europe-North America",x="Longitude", y="Latitude",colour="Technique")
+
+# world_moll is the pale grey background, so the oceans and gaps don't look empty.
+# Filter_world is darker beige, which highlights Europe and North America.
+# studies_sf holds the points. shape = 21 gives a dot with a separate fill and outline. 
+# That's why it uses fill = Technique, and why the white colour outline makes the points stand out.
+# geom_text_repel places the city labels so they don't overlap.
+# max.overlaps = 12 drops labels when the map gets too crowded. seed = 42 keeps the label positions the same every time you run it.
+
 
